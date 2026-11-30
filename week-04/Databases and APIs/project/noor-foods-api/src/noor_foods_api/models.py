@@ -58,6 +58,7 @@ class Product(ProductBase, table=True):
     product_id: int | None = Field(default=None, primary_key=True)
     sku: str = Field(sa_type=Text, unique=True)
     added_on: date = Field(default_factory=date.today)
+    images: list[str] = Field(default_factory=list, sa_type=JSONB)
 
 
 class ProductCreate(ProductBase):

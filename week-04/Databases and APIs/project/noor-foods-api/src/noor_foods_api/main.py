@@ -1,9 +1,11 @@
 import logging
 import time
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import IntegrityError
 
 from .config import configure_logging, get_settings
@@ -17,6 +19,9 @@ app = FastAPI(
     title="Noor Foods API",
     description="Products, orders and stock for Noor Foods.",
 )
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+app.mount("/assets", StaticFiles(directory=BASE_DIR / "assets"), name="assets")
 
 # Register routers after creating the app
 app.include_router(categories.router)
