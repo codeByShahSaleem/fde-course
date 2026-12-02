@@ -5,9 +5,18 @@ from sqlmodel import Session
 
 from . import crud
 from .database import get_session
-from .models import Product
+from .models import Category, Order, Product
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+def get_category_or_404(category_id: int, session: SessionDep) -> Category:
+    category = crud.get_category(session, category_id)
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Category not found"
+        )
+    return category
 
 
 def get_product_or_404(product_id: int, session: SessionDep) -> Product:
@@ -19,4 +28,15 @@ def get_product_or_404(product_id: int, session: SessionDep) -> Product:
     return product
 
 
+def get_order_or_404(order_id: int, session: SessionDep) -> Order:
+    order = crud.get_order(session, order_id)
+    if order is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Order not found"
+        )
+    return order
+
+
+CategoryDep = Annotated[Category, Depends(get_category_or_404)]
 ProductDep = Annotated[Product, Depends(get_product_or_404)]
+OrderDep = Annotated[Order, Depends(get_order_or_404)]

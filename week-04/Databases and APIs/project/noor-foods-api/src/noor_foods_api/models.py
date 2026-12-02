@@ -1,6 +1,6 @@
 from datetime import UTC, date, datetime, time
 from decimal import Decimal
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import StringConstraints
 from sqlalchemy import DateTime, Text
@@ -20,11 +20,33 @@ class City(SQLModel, table=True):
     province: str = Field(sa_type=Text)
 
 
-class Category(SQLModel, table=True):
+CategoryName = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=2),
+]
+
+
+class CategoryBase(SQLModel):
+    name: CategoryName = Field(sa_type=Text, unique=True)
+
+
+class Category(CategoryBase, table=True):
     __tablename__ = "categories"
 
     category_id: int | None = Field(default=None, primary_key=True)
-    name: str = Field(sa_type=Text, unique=True)
+    is_deleted: bool = Field(default=False)
+
+
+class CategoryCreate(CategoryBase):
+    pass
+
+
+class CategoryUpdate(SQLModel):
+    name: CategoryName | None = None
+
+
+class CategoryRead(CategoryBase):
+    category_id: int
 
 
 class Supplier(SQLModel, table=True):
@@ -50,6 +72,7 @@ class ProductBase(SQLModel):
     stock_quantity: int = Field(default=0, ge=0)
     is_discontinued: bool = False
     attributes: dict[str, Any] = Field(default_factory=dict, sa_type=JSONB)
+    images: list[str] = Field(default_factory=list, sa_type=JSONB)
 
 
 class Product(ProductBase, table=True):
@@ -58,7 +81,7 @@ class Product(ProductBase, table=True):
     product_id: int | None = Field(default=None, primary_key=True)
     sku: str = Field(sa_type=Text, unique=True)
     added_on: date = Field(default_factory=date.today)
-    images: list[str] = Field(default_factory=list, sa_type=JSONB)
+    is_deleted: bool = Field(default=False)
 
 
 class ProductCreate(ProductBase):
@@ -75,6 +98,7 @@ class ProductUpdate(SQLModel):
     stock_quantity: int | None = Field(default=None, ge=0)
     is_discontinued: bool | None = None
     attributes: dict[str, Any] | None = None
+    images: list[str] | None = None
 
 
 class ProductRead(ProductBase):
@@ -117,6 +141,11 @@ class DiscountCode(SQLModel, table=True):
     valid_to: date
 
 
+OrderStatus = Literal[
+    "pending", "confirmed", "out_for_delivery", "delivered", "cancelled"
+]
+
+
 class Order(SQLModel, table=True):
     __tablename__ = "orders"
 
@@ -138,6 +167,7 @@ class Order(SQLModel, table=True):
     delivered_at: datetime | None = Field(
         default=None, sa_type=DateTime(timezone=True)
     )
+    is_deleted: bool = Field(default=False)
 
 
 class OrderItem(SQLModel, table=True):
@@ -152,6 +182,57 @@ class OrderItem(SQLModel, table=True):
     product_id: int = Field(foreign_key="products.product_id", primary_key=True)
     quantity: int
     unit_price: Decimal = Field(max_digits=10, decimal_places=2)
+
+
+class OrderItemCreate(SQLModel):
+    product_id: int
+    quantity: int = Field(gt=0)
+    unit_price: Decimal | None = Field(
+        default=None, max_digits=10, decimal_places=2, gt=0
+    )
+
+
+class OrderItemRead(SQLModel):
+    product_id: int
+    product_name: str | None = None
+    quantity: int
+    unit_price: Decimal
+
+
+class OrderCreate(SQLModel):
+    customer_id: int
+    status: OrderStatus = "pending"
+    rider_id: int | None = None
+    discount_code: str | None = None
+    delivery_fee: Decimal = Field(
+        default=Decimal("0"), max_digits=10, decimal_places=2, ge=0
+    )
+    items: list[OrderItemCreate] = Field(default_factory=list)
+
+
+class OrderUpdate(SQLModel):
+    customer_id: int | None = None
+    status: OrderStatus | None = None
+    rider_id: int | None = None
+    discount_code: str | None = None
+    delivery_fee: Decimal | None = Field(
+        default=None, max_digits=10, decimal_places=2, ge=0
+    )
+    delivered_at: datetime | None = None
+
+
+class OrderRead(SQLModel):
+    order_id: int
+    customer_id: int
+    customer_name: str | None = None
+    ordered_at: datetime
+    status: OrderStatus
+    rider_id: int | None = None
+    discount_code: str | None = None
+    delivery_fee: Decimal
+    delivered_at: datetime | None = None
+    items: list[OrderItemRead] = Field(default_factory=list)
+    total_amount: Decimal = Decimal("0.00")
 
 
 class RiderShift(SQLModel, table=True):

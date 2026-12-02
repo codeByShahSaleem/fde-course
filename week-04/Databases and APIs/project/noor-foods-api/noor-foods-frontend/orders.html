@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noor Foods | Order</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="orders" class="flex flex-col min-h-screen bg-white text-slate-800">
+
+    <!-- Top Announcement Strip -->
+    <div class="dark-band text-xs py-2 px-6">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <span class="hidden sm:inline text-slate-400">NOOR FOODS STORE</span>
+            <p class="text-center text-slate-200 mx-auto">
+                Track customer orders, delivery status, and instant dispatch.
+                <a href="products.html" class="underline font-semibold text-orange-400 hover:text-orange-300 ml-1">Add items.</a>
+            </p>
+            <a href="orders.html" class="hidden sm:inline text-xs font-semibold tracking-wider uppercase text-orange-400">
+                TRACK
+            </a>
+        </div>
+    </div>
+
+    <!-- Clean White Editorial Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <nav class="navbar max-w-7xl mx-auto px-6 py-3">
+            <div class="navbar-start">
+                <a href="index.html" class="flex items-center gap-2 text-xl font-extrabold tracking-tight text-[#161b22]">
+                    <span class="w-8 h-8 rounded-full bg-orange-600 flex items-center justify-center text-sm font-extrabold text-white">N</span>
+                    <span>NOOR FOODS</span>
+                </a>
+            </div>
+
+            <div class="navbar-center hidden md:flex">
+                <ul class="flex items-center gap-7 text-xs font-semibold uppercase tracking-widest text-slate-600">
+                    <li><a href="index.html" class="hover:text-[#161b22] transition">HOME</a></li>
+                    <li>
+                        <a href="categories.html" class="hover:text-[#161b22] transition">
+                            CATEGORIES<sup class="text-[9px] text-orange-600 ml-0.5">NEW</sup>
+                        </a>
+                    </li>
+                    <li><a href="products.html" class="hover:text-[#161b22] transition">PRODUCTS</a></li>
+                    <li><a href="orders.html" class="text-orange-600 font-bold border-b-2 border-orange-600 pb-1">ORDER</a></li>
+                </ul>
+            </div>
+
+            <div class="navbar-end gap-2">
+                <div id="order-search-panel" class="hidden flex items-center gap-1.5 bg-slate-100 rounded-full px-3 py-1 border border-slate-200">
+                    <select id="order-status-filter"
+                            class="bg-transparent text-xs text-slate-700 focus:outline-none">
+                        <option value="">All Statuses</option>
+                        <option value="pending">Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="out_for_delivery">Out for Delivery</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button type="button" id="order-search-clear"
+                            class="text-xs text-slate-500 hover:text-orange-600 font-bold px-1"
+                            title="Reset filter">
+                        &times;
+                    </button>
+                </div>
+                <button type="button" id="order-search-toggle"
+                        class="btn btn-ghost btn-circle btn-sm text-slate-700"
+                        title="Filter Orders">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+                    </svg>
+                </button>
+                <button type="button" id="toggle-order-form-btn"
+                        class="btn btn-ghost btn-circle btn-sm text-slate-700 hover:text-orange-600"
+                        title="Create Order">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 4v16m8-8H4" />
+                    </svg>
+                </button>
+                <a href="orders.html" class="btn btn-ghost btn-circle btn-sm text-slate-700" title="Orders">
+                    <div class="indicator">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                        </svg>
+                        <span id="nav-order-badge" class="badge badge-xs bg-orange-600 border-0 text-white indicator-item">3</span>
+                    </div>
+                </a>
+            </div>
+        </nav>
+
+        <div class="flex md:hidden justify-center gap-5 pb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <a href="index.html">Home</a>
+            <a href="categories.html">Categories</a>
+            <a href="products.html">Products</a>
+            <a href="orders.html" class="text-orange-600">Order</a>
+        </div>
+    </header>
+
+    <!-- Full-Bleed 3-Panel Visual Banner -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-0 w-full">
+        <div class="h-56 md:h-80 overflow-hidden bg-[#161b22]">
+            <img src="../assets/cooking-oil.png"
+                 onerror="this.onerror=null;this.src='http://127.0.0.1:8000/assets/cooking-oil.png'"
+                 alt="Cooking Oil" class="w-full h-full object-cover">
+        </div>
+        <div class="h-64 md:h-80 overflow-hidden relative bg-[#161b22]">
+            <img src="../assets/household.png"
+                 onerror="this.onerror=null;this.src='http://127.0.0.1:8000/assets/household.png'"
+                 alt="Customer Orders" class="w-full h-full object-cover">
+            <div class="absolute inset-0 bg-[#161b22]/55 flex flex-col items-center justify-center text-center px-6">
+                <h1 class="text-3xl md:text-4xl font-extrabold uppercase tracking-widest text-white">ORDERS</h1>
+                <p class="text-xs md:text-sm uppercase tracking-[0.2em] text-orange-400 font-semibold mt-1">EXPRESS DISPATCH</p>
+                <p class="text-xs italic text-slate-200 mt-1">create, track &amp; manage customer orders</p>
+            </div>
+        </div>
+        <div class="hidden md:block h-80 overflow-hidden bg-[#161b22]">
+            <img src="../assets/snacks.png"
+                 onerror="this.onerror=null;this.src='http://127.0.0.1:8000/assets/snacks.png'"
+                 alt="Snacks" class="w-full h-full object-cover">
+        </div>
+    </section>
+
+    <!-- White Content Workspace -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-10 space-y-6">
+        <div id="order-alert" class="hidden"></div>
+
+        <!-- DaisyUI Stats -->
+        <div class="stats stats-vertical md:stats-horizontal w-full bg-white border border-slate-200 shadow-sm">
+            <div class="stat">
+                <div class="stat-title">Latest Orders Shown</div>
+                <div id="stat-showing" class="stat-value text-[#161b22]">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Pending</div>
+                <div id="stat-pending" class="stat-value text-orange-600">0</div>
+            </div>
+            <div class="stat">
+                <div class="stat-title">Delivered</div>
+                <div id="stat-delivered" class="stat-value text-emerald-600">0</div>
+            </div>
+        </div>
+
+        <!-- Create / Edit Order Modal (opened by + icon in navbar or Edit button) -->
+        <dialog id="order-modal" class="modal">
+            <div class="modal-box bg-white text-slate-800 max-w-2xl">
+                <h2 id="order-form-title" class="text-base font-bold uppercase tracking-wider text-[#161b22] mb-4">Create New Order</h2>
+                <form id="order-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="hidden" id="order-edit-id">
+                    <div>
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Customer</span></label>
+                        <select id="order-customer" required
+                                class="select select-bordered select-sm w-full bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Rider (Optional)</span></label>
+                        <select id="order-rider"
+                                class="select select-bordered select-sm w-full bg-white"></select>
+                    </div>
+                    <div>
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Status</span></label>
+                        <select id="order-status" required
+                                class="select select-bordered select-sm w-full bg-white">
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="out_for_delivery">Out for Delivery</option>
+                            <option value="delivered">Delivered</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="label py-1"><span class="label-text text-xs font-semibold">Delivery Fee (Rs.)</span></label>
+                        <input type="number" id="order-fee" required min="0" step="0.01" value="150"
+                               class="input input-bordered input-sm w-full bg-white">
+                    </div>
+                    <div id="order-item-section" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Product</span></label>
+                            <select id="order-product"
+                                    class="select select-bordered select-sm w-full bg-white"></select>
+                        </div>
+                        <div>
+                            <label class="label py-1"><span class="label-text text-xs font-semibold">Quantity</span></label>
+                            <input type="number" id="order-qty" min="1" value="1"
+                                   class="input input-bordered input-sm w-full bg-white">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2 modal-action mt-2">
+                        <button type="button" id="order-cancel-btn"
+                                class="btn btn-sm btn-ghost rounded-full">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="btn btn-sm rounded-full bg-orange-600 hover:bg-orange-500 border-0 text-white px-6">
+                            Save Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+
+        <!-- Orders Table -->
+        <div class="card bg-white border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h2 class="text-base font-bold text-[#161b22]">Recent Orders</h2>
+                <a href="products.html" class="text-xs font-semibold text-orange-600 hover:underline">Browse Products &rarr;</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="table table-zebra text-sm">
+                    <thead class="text-xs uppercase text-slate-500 bg-slate-50">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="orders-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="dark-band border-t border-white/10">
+        <div class="footer max-w-6xl mx-auto px-6 py-12 text-slate-300">
+            <aside class="max-w-xs">
+                <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-white mb-2">
+                    <span class="w-7 h-7 rounded-full bg-orange-600 flex items-center justify-center text-xs font-extrabold text-white">N</span>
+                    <span>Noor Foods</span>
+                </a>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Your trusted neighborhood grocery and pantry store—fresh staples, spices, dairy, and quick doorstep delivery.
+                </p>
+            </aside>
+            <nav>
+                <h6 class="footer-title text-white opacity-100">Quick Links</h6>
+                <a href="index.html" class="link link-hover text-xs hover:text-orange-400">Home</a>
+                <a href="categories.html" class="link link-hover text-xs hover:text-orange-400">Categories</a>
+                <a href="products.html" class="link link-hover text-xs hover:text-orange-400">Products</a>
+                <a href="orders.html" class="link link-hover text-xs hover:text-orange-400">Order</a>
+            </nav>
+            <nav>
+                <h6 class="footer-title text-white opacity-100">Popular Aisles</h6>
+                <a href="products.html" class="link link-hover text-xs hover:text-orange-400">Basmati Rice &amp; Flour</a>
+                <a href="products.html" class="link link-hover text-xs hover:text-orange-400">Cooking Oil &amp; Spices</a>
+                <a href="products.html" class="link link-hover text-xs hover:text-orange-400">Tea, Dairy &amp; Snacks</a>
+                <a href="products.html" class="link link-hover text-xs hover:text-orange-400">Beverages &amp; Household</a>
+            </nav>
+            <nav>
+                <h6 class="footer-title text-white opacity-100">Store Info</h6>
+                <span class="text-xs text-slate-400">Lahore &amp; Karachi Delivery</span>
+                <span class="text-xs text-slate-400">Daily: 8:00 AM &ndash; 11:00 PM</span>
+                <span class="text-xs text-slate-400">support@noorfoods.pk</span>
+            </nav>
+        </div>
+        <div class="border-t border-white/10 py-4 text-center text-xs text-slate-500">
+            &copy; 2026 Noor Foods. All rights reserved.
+        </div>
+    </footer>
+
+    <script src="index.js"></script>
+</body>
+</html>

@@ -18,6 +18,7 @@ def list_products(
     in_stock: bool | None = None,
     max_price: Decimal | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Any:
     return crud.list_products(
         session,
@@ -26,6 +27,7 @@ def list_products(
         in_stock=in_stock,
         max_price=max_price,
         limit=limit,
+        offset=offset,
     )
 
 
